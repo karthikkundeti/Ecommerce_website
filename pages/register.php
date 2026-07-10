@@ -1,3 +1,25 @@
+<?php
+include '../includes/db.php';
+session_start();
+
+if (isset($_POST['register'])) {
+    $email = $_POST['email'];
+    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+
+    // Check if email already exists
+    $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+    $stmt->execute([$email]);
+
+    if ($stmt->rowCount() > 0) {
+        $error_message = "Email already registered.";
+    } else {
+        $stmt = $conn->prepare("INSERT INTO users (email, password, role) VALUES (?, ?, 'user')");
+        $stmt->execute([$email, $password]);
+        header("Location: login.php");
+        exit();
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,6 +63,7 @@
             border: 1px solid #ccc;
             border-radius: 5px;
             font-size: 1em;
+            box-sizing: border-box;
         }
         button {
             width: 100%;
@@ -62,6 +85,13 @@
             text-align: center;
             margin-top: 10px;
         }
+        .login-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .login-link a {
+            color: #28a745;
+        }
     </style>
 </head>
 <body>
@@ -77,6 +107,7 @@
         <?php if (isset($error_message)): ?>
             <p class="error-message"><?= htmlspecialchars($error_message); ?></p>
         <?php endif; ?>
+        <p class="login-link">Already have an account? <a href="login.php">Login</a></p>
     </div>
 </body>
 </html>
